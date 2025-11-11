@@ -1,0 +1,142 @@
+<%- include('partials/header', { title: 'الصفحة غير موجودة', isAdmin: isAdmin || false }) %>
+
+<section class="error-page">
+  <div class="error-content">
+    <div class="error-icon">
+      <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="#ef4444" stroke-width="2"/>
+        <path d="m15 9-6 6" stroke="#ef4444" stroke-width="2"/>
+        <path d="m9 9 6 6" stroke="#ef4444" stroke-width="2"/>
+      </svg>
+    </div>
+    
+    <h1>404 - الصفحة غير موجودة</h1>
+    
+    <% if (typeof message !== 'undefined' && message) { %>
+      <p class="error-message"><%= message %></p>
+    <% } else { %>
+      <p>عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.</p>
+    <% } %>
+    
+    <div class="error-actions">
+      <a href="/home" class="btn btn-primary">العودة للرئيسية</a>
+      <% if (isAdmin) { %>
+        <a href="/admin" class="btn btn-outline">لوحة التحكم</a>
+      <% } %>
+    </div>
+    
+    <div class="helpful-links">
+      <h3>روابط مفيدة:</h3>
+      <ul>
+        <li><a href="/home">الصفحة الرئيسية</a></li>
+        <li><a href="/home#jobs">الوظائف المتاحة</a></li>
+        <% if (!isAdmin) { %>
+          <li><a href="/admin/login">تسجيل دخول المسؤول</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.error-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 2rem 0;
+}
+
+.error-content {
+  text-align: center;
+  max-width: 500px;
+  padding: 2rem;
+}
+
+.error-icon {
+  margin-bottom: 2rem;
+}
+
+.error-page h1 {
+  color: #ef4444;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.error-message {
+  color: #dc2626;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.error-page p {
+  color: #6b7280;
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.error-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.helpful-links {
+  background: #f9fafb;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.helpful-links h3 {
+  color: #374151;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.helpful-links ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.helpful-links li {
+  margin-bottom: 0.5rem;
+}
+
+.helpful-links a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.helpful-links a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .error-page h1 {
+    font-size: 2rem;
+  }
+  
+  .error-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .error-content {
+    padding: 1rem;
+  }
+}
+</style>
+
+<%- include('partials/footer') %>

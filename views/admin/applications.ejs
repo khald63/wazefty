@@ -1,0 +1,231 @@
+<%- include('../partials/header', { title: 'إدارة طلبات التوظيف', isAdmin: true }) %>
+
+<div class="admin-header">
+  <h1>إدارة طلبات التوظيف</h1>
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-danger">
+      <%= error %>
+    </div>
+  <% } %>
+  <div class="admin-stats">
+    <div class="stat-card">
+      <h3><%= totalApplications %></h3>
+      <p>إجمالي الطلبات</p>
+    </div>
+    <div class="stat-card">
+      <h3><%= pendingApplications %></h3>
+      <p>طلبات معلقة</p>
+    </div>
+    <div class="stat-card">
+      <h3><%= reviewedApplications %></h3>
+      <p>طلبات تمت مراجعتها</p>
+    </div>
+  </div>
+</div>
+
+<div class="applications-filters">
+  <form method="GET" action="/admin/applications">
+    <input type="text" name="q" placeholder="بحث بالاسم أو الهاتف أو البريد" value="<%= searchQuery || '' %>" />
+    <select name="status" onchange="this.form.submit()">
+      <option value="">جميع الحالات</option>
+      <option value="pending" <%= selectedStatus === 'pending' ? 'selected' : '' %>>معلق</option>
+      <option value="reviewed" <%= selectedStatus === 'reviewed' ? 'selected' : '' %>>تمت المراجعة</option>
+      <option value="contacted" <%= selectedStatus === 'contacted' ? 'selected' : '' %>>تم التواصل</option>
+      <option value="rejected" <%= selectedStatus === 'rejected' ? 'selected' : '' %>>مرفوض</option>
+    </select>
+    <select name="jobId" onchange="this.form.submit()">
+      <option value="">جميع الوظائف</option>
+      <% jobs.forEach(job => { %>
+        <option value="<%= job.id %>" <%= selectedJobId == job.id ? 'selected' : '' %>>
+          <%= job.title %> - <%= job.company %>
+        </option>
+      <% }) %>
+    </select>
+    <button type="submit">تحديث</button>
+  </form>
+</div>
+
+<div class="applications-table">
+  <% if (applications.length === 0) { %>
+    <div class="no-applications">
+      <p>لا توجد طلبات توظيف حالياً</p>
+    </div>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>اسم المتقدم</th>
+          <th>رقم الهاتف</th>
+          <th>الوظيفة</th>
+          <th>الشركة</th>
+          <th>تاريخ التقديم</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% applications.forEach(application => { %>
+          <tr>
+            <td><%= application.name %></td>
+            <td><%= application.phone %></td>
+            <td><%= application.Job ? application.Job.title : 'غير محدد' %></td>
+            <td><%= application.Job ? application.Job.company : 'غير محدد' %></td>
+            <td><%= new Date(application.createdAt).toLocaleDateString('ar-EG') %></td>
+            <td>
+              <span class="status-badge status-<%= application.status %>">
+                <% if (application.status === 'pending') { %>معلق<% } %>
+                <% if (application.status === 'reviewed') { %>تمت المراجعة<% } %>
+                <% if (application.status === 'contacted') { %>تم التواصل<% } %>
+                <% if (application.status === 'rejected') { %>مرفوض<% } %>
+              </span>
+            </td>
+            <td class="actions">
+              <a href="/admin/applications/<%= application.id %>" class="btn btn-sm">عرض</a>
+              <% if (application.resume) { %>
+                <a href="/uploads/<%= application.resume %>" target="_blank" class="btn btn-sm btn-outline">السيرة الذاتية</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<style>
+.admin-header {
+  margin-bottom: 2rem;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.stat-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.stat-card h3 {
+  font-size: 2rem;
+  color: #2563eb;
+  margin: 0 0 0.5rem 0;
+}
+
+.stat-card p {
+  color: #6b7280;
+  margin: 0;
+}
+
+.applications-filters {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.applications-filters form {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.applications-filters select {
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: white;
+}
+
+.applications-table {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.applications-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.applications-table th,
+.applications-table td {
+  padding: 1rem;
+  text-align: right;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.applications-table th {
+  background: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-reviewed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-contacted {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.no-applications {
+  padding: 3rem;
+  text-align: center;
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .applications-table {
+    overflow-x: auto;
+  }
+  
+  .applications-filters form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<%- include('../partials/footer') %>

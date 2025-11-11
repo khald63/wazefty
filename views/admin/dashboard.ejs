@@ -1,0 +1,49 @@
+<%- include('../partials/header', { title: 'لوحة تحكم الإدمن', isAdmin: true }) %>
+
+<section class="admin-actions">
+  <a class="btn" href="/admin/jobs/new">إضافة وظيفة جديدة</a>
+  <a class="btn btn-outline" href="/admin/applications">إدارة طلبات التوظيف</a>
+</section>
+
+<section class="search-box">
+  <form method="GET" action="/admin" class="grid">
+    <input type="text" name="search" placeholder="بحث عن وظيفة" value="<%= (query && query.search) || '' %>">
+    <input type="text" name="company" placeholder="الشركة" value="<%= (query && query.company) || '' %>">
+    <button class="btn" type="submit">بحث</button>
+  </form>
+</section>
+
+<section class="cards">
+  <% if (jobs.length === 0) { %>
+    <div class="empty">لا توجد وظائف بعد.</div>
+  <% } %>
+  <% jobs.forEach(job => { %>
+    <article class="card">
+      <img class="card-img thumb" src="<%= job.imageUrl || '/images/company-placeholder.svg' %>" alt="صورة/شعار" />
+      <div class="card-header">
+        <h3><a href="/jobs/<%= job.id %>"><%= job.company %></a></h3>
+        <span class="badge"><%= job.jobType %></span>
+      </div>
+      <div class="card-body">
+        <p class="company">المسمى الوظيفي: <strong><%= job.title %></strong></p>
+        <p class="location">العنوان: <strong><%= job.location %></strong></p>
+        <% if (!job.isActive) { %>
+          <span class="badge badge-warn">غير نشط</span>
+        <% } %>
+      </div>
+      <div class="card-footer">
+        <a class="btn btn-secondary" href="/admin/jobs/<%= job.id %>/edit">تعديل</a>
+        <% if (!job.isActive) { %>
+          <form method="POST" action="/admin/jobs/<%= job.id %>/approve" style="display:inline">
+            <button class="btn" type="submit">اعتماد ونشر</button>
+          </form>
+        <% } %>
+        <form method="POST" action="/admin/jobs/<%= job.id %>/delete" style="display:inline">
+          <button class="btn btn-outline" type="submit">حذف (تعطيل)</button>
+        </form>
+      </div>
+    </article>
+  <% }) %>
+</section>
+
+<%- include('../partials/footer') %>

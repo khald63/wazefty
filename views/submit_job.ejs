@@ -1,0 +1,59 @@
+<%- include('partials/header', { title: 'عرض وظيفة جديدة - WAZEFA', isAdmin: false }) %>
+<section class="form-box">
+  <h2>عرض وظيفة جديدة</h2>
+  <% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+  <p>سيتم مراجعة الوظيفة من قبل الإدمن قبل نشرها للعامة.</p>
+  <form method="POST" action="/submit-job" class="form-grid">
+    <label>
+      المسمى الوظيفي
+      <input type="text" name="title" required value="<%= previousData && previousData.title ? previousData.title : '' %>" />
+    </label>
+    <label>
+      الشركة
+      <input type="text" name="company" value="<%= previousData && previousData.company ? previousData.company : '' %>" />
+    </label>
+    <label>
+      الموقع
+      <input type="text" name="location" value="<%= previousData && previousData.location ? previousData.location : '' %>" />
+    </label>
+    <label>
+      نوع الوظيفة
+      <select name="jobType" required>
+        <option value="" disabled <%= !previousData || !previousData.jobType ? 'selected' : '' %>>اختر نوع الوظيفة</option>
+        <option value="full-time" <%= previousData && previousData.jobType === 'full-time' ? 'selected' : '' %>>دوام كامل</option>
+        <option value="part-time" <%= previousData && previousData.jobType === 'part-time' ? 'selected' : '' %>>دوام جزئي</option>
+        <option value="contract" <%= previousData && previousData.jobType === 'contract' ? 'selected' : '' %>>عقد</option>
+        <option value="internship" <%= previousData && previousData.jobType === 'internship' ? 'selected' : '' %>>تدريب</option>
+      </select>
+    </label>
+    <label>
+      مستوى الخبرة
+      <select name="experienceLevel" required>
+        <option value="" disabled <%= !previousData || !previousData.experienceLevel ? 'selected' : '' %>>اختر مستوى الخبرة</option>
+        <option value="entry" <%= previousData && previousData.experienceLevel === 'entry' ? 'selected' : '' %>>مبتدئ</option>
+        <option value="mid" <%= previousData && previousData.experienceLevel === 'mid' ? 'selected' : '' %>>متوسط</option>
+        <option value="senior" <%= previousData && previousData.experienceLevel === 'senior' ? 'selected' : '' %>>خبير</option>
+        <option value="executive" <%= previousData && previousData.experienceLevel === 'executive' ? 'selected' : '' %>>إداري</option>
+      </select>
+    </label>
+    <label>
+      الوصف
+      <textarea name="description" rows="6" placeholder="وصف مختصر للوظيفة"><%= previousData && previousData.description ? previousData.description : '' %></textarea>
+    </label>
+    <label>
+      هاتف للتواصل
+      <input type="text" name="contactPhone" value="<%= previousData && previousData.contactPhone ? previousData.contactPhone : '' %>" />
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">إرسال للمراجعة</button>
+      <a class="btn btn-outline" href="/">الرجوع للرئيسية</a>
+    </div>
+  </form>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,43 @@
+<%- include('../partials/header', { title: job ? 'تعديل وظيفة' : 'إضافة وظيفة', isAdmin: true }) %>
+
+<section class="form-box">
+  <h2><%= job ? 'تعديل وظيفة' : 'إضافة وظيفة' %></h2>
+  <form method="<%= job ? 'POST' : 'POST' %>" action="<%= job ? ('/admin/jobs/' + job.id + '?_method=PUT') : '/admin/jobs' %>" class="form-grid" enctype="multipart/form-data">
+    <label>المسمى الوظيفي<input type="text" name="title" value="<%= job ? job.title : '' %>" required></label>
+    <label>الشركة<input type="text" name="company" value="<%= job ? job.company : '' %>" required></label>
+    <label>الموقع<input type="text" name="location" value="<%= job ? job.location : '' %>" required></label>
+    <label>الراتب<input type="number" step="0.01" name="salary" value="<%= job && job.salary ? job.salary : '' %>"></label>
+    <label>نوع الوظيفة
+      <select name="jobType" required>
+        <option value="full-time" <%= job && job.jobType==='full-time' ? 'selected' : '' %>>دوام كامل</option>
+        <option value="part-time" <%= job && job.jobType==='part-time' ? 'selected' : '' %>>دوام جزئي</option>
+        <option value="contract" <%= job && job.jobType==='contract' ? 'selected' : '' %>>عقد</option>
+        <option value="internship" <%= job && job.jobType==='internship' ? 'selected' : '' %>>تدريب</option>
+      </select>
+    </label>
+    <label>الخبرة
+      <select name="experienceLevel" required>
+        <option value="entry" <%= job && job.experienceLevel==='entry' ? 'selected' : '' %>>مبتدئ</option>
+        <option value="mid" <%= job && job.experienceLevel==='mid' ? 'selected' : '' %>>متوسط</option>
+        <option value="senior" <%= job && job.experienceLevel==='senior' ? 'selected' : '' %>>خبير</option>
+        <option value="executive" <%= job && job.experienceLevel==='executive' ? 'selected' : '' %>>إداري</option>
+      </select>
+    </label>
+    <label>رقم الهاتف<input type="tel" name="contactPhone" value="<%= job ? job.contactPhone : '' %>"></label>
+    <label>الوصف<textarea name="description" rows="6" required><%= job ? job.description : '' %></textarea></label>
+    <label>صورة الوظيفة/الشركة
+      <% if (job && job.imageUrl) { %>
+        <img src="<%= job.imageUrl %>" alt="الصورة الحالية" class="thumb" />
+      <% } else { %>
+        <img src="/images/company-placeholder.svg" alt="صورة افتراضية" class="thumb" />
+      <% } %>
+      <input type="file" name="image" accept="image/*" />
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit"><%= job ? 'حفظ التغييرات' : 'إضافة' %></button>
+      <a class="btn btn-outline" href="/admin">رجوع</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

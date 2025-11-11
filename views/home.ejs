@@ -1,0 +1,61 @@
+<%- include('partials/header', { title: 'الوظائف المتاحة', isAdmin }) %>
+
+<section class="hero">
+  <h1>ابحث عن وظيفتك القادمة</h1>
+  <p>منصة بسيطة وفعّالة لإدارة ونشر الوظائف.</p>
+</section>
+
+<section class="search-box">
+  <form method="GET" action="/home" class="grid">
+    <input type="text" name="search" placeholder="كلمة مفتاحية" value="<%= (query && query.search) || '' %>">
+    <input type="text" name="location" placeholder="الموقع" value="<%= (query && query.location) || '' %>">
+    <select name="jobType">
+      <option value="">نوع الوظيفة</option>
+      <option value="full-time" <%= query && query.jobType==='full-time' ? 'selected' : '' %>>دوام كامل</option>
+      <option value="part-time" <%= query && query.jobType==='part-time' ? 'selected' : '' %>>دوام جزئي</option>
+      <option value="contract" <%= query && query.jobType==='contract' ? 'selected' : '' %>>عقد</option>
+      <option value="internship" <%= query && query.jobType==='internship' ? 'selected' : '' %>>تدريب</option>
+    </select>
+    <select name="experienceLevel">
+      <option value="">الخبرة</option>
+      <option value="entry" <%= query && query.experienceLevel==='entry' ? 'selected' : '' %>>مبتدئ</option>
+      <option value="mid" <%= query && query.experienceLevel==='mid' ? 'selected' : '' %>>متوسط</option>
+      <option value="senior" <%= query && query.experienceLevel==='senior' ? 'selected' : '' %>>خبير</option>
+      <option value="executive" <%= query && query.experienceLevel==='executive' ? 'selected' : '' %>>إداري</option>
+    </select>
+    <input type="text" name="company" placeholder="الشركة" value="<%= (query && query.company) || '' %>">
+    <button class="btn" type="submit">بحث</button>
+  </form>
+</section>
+
+<section class="cards">
+  <a id="jobs"></a>
+  <% if (jobs.length === 0) { %>
+    <div class="empty">لا توجد وظائف مطابقة حالياً.</div>
+  <% } %>
+  <% jobs.forEach(job => { %>
+    <article class="card">
+      <img class="card-img" src="<%= job.imageUrl || '/images/job-placeholder.svg' %>" alt="صورة الوظيفة" />
+      <div class="card-header">
+        <h3 class="company-name"><strong><%= job.title %></strong></h3>
+        <span class="badge"><%= job.jobType %></span>
+      </div>
+      <div class="card-body">
+        <p class="job-title"><strong><%= job.company %></strong></p>
+        <p class="location"><strong>الموقع:</strong> <%= job.location %></p>
+        <% if (job.salary) { %>
+          <p class="salary"><strong>الراتب:</strong> <%= job.salary %></p>
+        <% } %>
+        <p class="desc"><%= (job.description || '').slice(0, 80) %>...</p>
+      </div>
+      <div class="card-footer">
+        <a class="btn btn-outline" href="/jobs/<%= job.id %>">تفاصيل</a>
+        <% if (isAdmin) { %>
+          <a class="btn btn-secondary" href="/admin/jobs/<%= job.id %>/edit">تعديل</a>
+        <% } %>
+      </div>
+    </article>
+  <% }) %>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,45 @@
+<%- include('partials/header', { title: 'مرحبًا بك', isAdmin }) %>
+
+<section class="welcome-page">
+  <div class="welcome-inner">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" width="72" height="72" xmlns="http://www.w3.org/2000/svg"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h8V7H8zm0 4v2h8v-2H8zm0 4v2h5v-2H8z" fill="#38bdf8"/></svg>
+      <h1>WAZEFTY</h1>
+    </div>
+    <p class="lead">اختار طريقك: بتدور على شغل ولا عايز تنشر وظيفة؟</p>
+
+    <div class="choices">
+      <a href="/home#jobs" class="choice-btn" id="go-browse">
+        <svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><path d="M4 7a2 2 0 0 1 2-2h3l2 2h5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z" fill="#22c55e"/></svg>
+        <div>
+          <h3>بدور على وظيفة</h3>
+          <span>تصفح الوظائف المتاحة</span>
+        </div>
+      </a>
+      <a href="/submit-job" class="choice-btn alt" id="go-submit">
+        <svg viewBox="0 0 24 24" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l4 4h-3v5H11V7H8l4-4zm-7 9h14v9H5v-9z" fill="#f59e0b"/></svg>
+        <div>
+          <h3>عايز أعرض وظيفة</h3>
+          <span>قدّم وظيفتك وسيتم مراجعتها</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+
+<style>
+  .welcome-page { min-height: 70vh; display: flex; align-items: center; justify-content: center; }
+  .welcome-inner { text-align: center; max-width: 720px; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+  .brand h1 { font-size: 2rem; margin: 0; background: linear-gradient(90deg,#2563eb,#16a34a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .welcome-page{ position: relative; }
+  .welcome-page:before{ content: ""; position: absolute; inset: 0; background: url('/images/wazefty-logo.svg') center/200px 200px no-repeat; opacity: .06; pointer-events: none; }
+  .lead { color: #334155; margin: 8px 0 24px; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; justify-items: center; }
+  .choice-btn { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 12px; text-decoration: none; background: #f8fafc; color: inherit; border: 1px solid #e2e8f0; width: 100%; }
+  .choice-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
+  .choice-btn.alt { background: #fff7ed; border-color: #fed7aa; }
+  .choice-btn.alt:hover { background: #ffedd5; }
+</style>

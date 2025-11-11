@@ -1,0 +1,231 @@
+<%- include('../partials/header', { title: 'تفاصيل طلب التوظيف', isAdmin: true }) %>
+
+<div class="application-detail">
+  <div class="detail-header">
+    <h1>تفاصيل طلب التوظيف</h1>
+    <a href="/admin/applications" class="btn btn-outline">العودة للقائمة</a>
+  </div>
+
+  <div class="detail-content">
+    <div class="applicant-info">
+      <h2>معلومات المتقدم</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>الاسم الكامل:</label>
+          <span><%= application.name %></span>
+        </div>
+        <div class="info-item">
+          <label>رقم الهاتف:</label>
+          <span><%= application.phone %></span>
+        </div>
+        <div class="info-item">
+          <label>تاريخ التقديم:</label>
+          <span><%= new Date(application.createdAt).toLocaleDateString('ar-EG') %></span>
+        </div>
+        <div class="info-item">
+          <label>الحالة الحالية:</label>
+          <span class="status-badge status-<%= application.status %>">
+            <% if (application.status === 'pending') { %>معلق<% } %>
+            <% if (application.status === 'reviewed') { %>تمت المراجعة<% } %>
+            <% if (application.status === 'contacted') { %>تم التواصل<% } %>
+            <% if (application.status === 'rejected') { %>مرفوض<% } %>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="job-info">
+      <h2>معلومات الوظيفة</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>المسمى الوظيفي:</label>
+          <span><%= application.Job.title %></span>
+        </div>
+        <div class="info-item">
+          <label>الشركة:</label>
+          <span><%= application.Job.company %></span>
+        </div>
+        <div class="info-item">
+          <label>العنوان:</label>
+          <span><%= application.Job.location %></span>
+        </div>
+        <div class="info-item">
+          <label>نوع الوظيفة:</label>
+          <span><%= application.Job.jobType %></span>
+        </div>
+      </div>
+    </div>
+
+    <% if (application.coverLetter) { %>
+      <div class="cover-letter">
+        <h2>رسالة التقديم</h2>
+        <div class="cover-letter-content">
+          <%= application.coverLetter %>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (application.resume) { %>
+      <div class="resume-section">
+        <h2>السيرة الذاتية</h2>
+        <a href="/uploads/<%= application.resume %>" target="_blank" class="btn btn-primary">
+          عرض السيرة الذاتية
+        </a>
+      </div>
+    <% } %>
+
+    <div class="status-update">
+      <h2>تحديث حالة الطلب</h2>
+      <form action="/admin/applications/<%= application.id %>/status" method="POST">
+        <div class="form-group">
+          <label for="status">الحالة الجديدة:</label>
+          <select id="status" name="status" required>
+            <option value="pending" <%= application.status === 'pending' ? 'selected' : '' %>>معلق</option>
+            <option value="reviewed" <%= application.status === 'reviewed' ? 'selected' : '' %>>تمت المراجعة</option>
+            <option value="contacted" <%= application.status === 'contacted' ? 'selected' : '' %>>تم التواصل</option>
+            <option value="rejected" <%= application.status === 'rejected' ? 'selected' : '' %>>مرفوض</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="notes">ملاحظات (اختياري):</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="أضف ملاحظات حول هذا الطلب..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">تحديث الحالة</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.application-detail {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-content > div {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.detail-content h2 {
+  margin: 0 0 1rem 0;
+  color: #374151;
+  font-size: 1.25rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.info-item label {
+  font-weight: 600;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.info-item span {
+  color: #374151;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: inline-block;
+  width: fit-content;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-reviewed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-contacted {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.cover-letter-content {
+  background: #f9fafb;
+  padding: 1rem;
+  border-radius: 4px;
+  border-right: 4px solid #2563eb;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.status-update form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group select,
+.form-group textarea {
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+@media (max-width: 768px) {
+  .detail-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<%- include('../partials/footer') %>

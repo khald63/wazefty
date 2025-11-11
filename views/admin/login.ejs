@@ -1,0 +1,21 @@
+<%- include('../partials/header', { title: 'تسجيل الدخول للإدمن', isAdmin: false }) %>
+
+<section class="auth-box">
+  <h2>تسجيل الدخول للإدمن</h2>
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+  <form method="POST" action="/admin/login" class="form-grid">
+    <label>
+      اسم المستخدم
+      <input type="text" name="username" required />
+    </label>
+    <label>
+      كلمة المرور
+      <input type="password" name="password" required />
+    </label>
+    <button class="btn" type="submit">تسجيل الدخول</button>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>
