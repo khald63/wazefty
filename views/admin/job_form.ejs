@@ -6,17 +6,18 @@
     <label>المسمى الوظيفي<input type="text" name="title" value="<%= job ? job.title : '' %>" required></label>
     <label>الشركة<input type="text" name="company" value="<%= job ? job.company : '' %>" required></label>
     <label>الموقع<input type="text" name="location" value="<%= job ? job.location : '' %>" required></label>
-    <label>الراتب<input type="number" step="0.01" name="salary" value="<%= job && job.salary ? job.salary : '' %>"></label>
-    <label>نوع الوظيفة
-      <select name="jobType" required>
+    <label>الراتب<input type="number" step="1" name="salary" value="<%= job && job.salary ? job.salary : '' %>"></label>
+    <label>عدد الأماكن المتاحة<input type="number" min="1" name="openings" value="<%= job && job.openings ? job.openings : 1 %>"></label>
+    <label>طبيعة العمل (اختياري)
+      <select name="jobType">
         <option value="full-time" <%= job && job.jobType==='full-time' ? 'selected' : '' %>>دوام كامل</option>
         <option value="part-time" <%= job && job.jobType==='part-time' ? 'selected' : '' %>>دوام جزئي</option>
         <option value="contract" <%= job && job.jobType==='contract' ? 'selected' : '' %>>عقد</option>
         <option value="internship" <%= job && job.jobType==='internship' ? 'selected' : '' %>>تدريب</option>
       </select>
     </label>
-    <label>الخبرة
-      <select name="experienceLevel" required>
+    <label>مستوى الخبرة (اختياري)
+      <select name="experienceLevel">
         <option value="entry" <%= job && job.experienceLevel==='entry' ? 'selected' : '' %>>مبتدئ</option>
         <option value="mid" <%= job && job.experienceLevel==='mid' ? 'selected' : '' %>>متوسط</option>
         <option value="senior" <%= job && job.experienceLevel==='senior' ? 'selected' : '' %>>خبير</option>

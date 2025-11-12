@@ -12,9 +12,10 @@ const helmet = require('helmet');
 const { sequelize, createDatabaseIfNotExists } = require('./config/database');
 const Job = require('./models/Job');
 const Applicant = require('./models/Applicant');
+const Hired = require('./models/Hired');
 
 // Initialize relationships between models
-const models = { Job, Applicant };
+const models = { Job, Applicant, Hired };
 Object.keys(models).forEach(modelName => {
   if (models[modelName].associate) {
     models[modelName].associate(models);
@@ -141,6 +142,8 @@ app.get('/home', async (req, res) => {
   const { search, location, jobType, experienceLevel, company, page = 1, limit = 12 } = req.query;
   const where = { isActive: true };
   const { Op } = require('sequelize');
+  // أخفي الوظائف التي انتهت الأماكن المتاحة لها
+  where.openings = { [Op.gt]: 0 };
   if (search) {
     where[Op.or] = [
       { title: { [Op.like]: `%${search}%` } },
@@ -165,11 +168,21 @@ app.get('/home', async (req, res) => {
     hasNext: offset + rows.length < count,
     hasPrev: pageNum > 1
   };
+  // رسائل الفلاش
+  let successMessage = null;
+  let errorMessage = null;
+  if (req.session && req.session.flash) {
+    successMessage = req.session.flash.successMessage || null;
+    errorMessage = req.session.flash.errorMessage || null;
+    delete req.session.flash;
+  }
   res.render('home', {
     jobs: rows,
     query: { search, location, jobType, experienceLevel, company, page: pageNum, limit: limitNum },
     pagination,
-    isAdmin: !!(req.session && req.session.isAdmin)
+    isAdmin: !!(req.session && req.session.isAdmin),
+    successMessage,
+    errorMessage
   });
 });
 
@@ -178,7 +191,7 @@ app.get('/jobs/:id', async (req, res) => {
   console.log('🔗 بارامترات الاستعلام:', req.query);
   
   const job = await Job.findByPk(req.params.id);
-  if (!job || !job.isActive) {
+  if (!job || !job.isActive || (typeof job.openings !== 'undefined' && job.openings <= 0)) {
     console.log('❌ الوظيفة غير موجودة أو غير نشطة');
     return res.status(404).render('404', { isAdmin: !!(req.session && req.session.isAdmin), message: 'الوظيفة غير موجودة أو غير متاحة.' });
   }
@@ -247,33 +260,37 @@ app.get('/submit-job', (req, res) => {
   res.render('submit_job', { success, error: null, previousData });
 });
 
-app.post('/submit-job', async (req, res) => {
+app.post('/submit-job', upload.single('image'), async (req, res) => {
   try {
-    const { title, company, location, jobType, experienceLevel, description, contactPhone } = req.body;
-    console.log('📩 استقبال تقديم وظيفة:', { title, company, location, jobType, experienceLevel, contactPhone });
+    const { title, company, location, jobType, experienceLevel, description, contactPhone, salary, openings } = req.body;
+    console.log('📩 استقبال تقديم وظيفة:', { title, company, location, jobType, experienceLevel, contactPhone, salary, openings });
 
-    if (!title || !jobType || !experienceLevel) {
+    if (!title) {
       console.warn('⚠️ حقول إلزامية ناقصة في تقديم الوظيفة');
-      return res.status(400).render('submit_job', { error: 'يرجى إدخال الحقول الإلزامية', success: null, previousData: { title, company, location, jobType, experienceLevel, description, contactPhone } });
+      return res.status(400).render('submit_job', { error: 'يرجى إدخال المسمى الوظيفي على الأقل', success: null, previousData: { title, company, location, jobType, experienceLevel, description, contactPhone, salary, openings } });
     }
 
     const validJobTypes = ['full-time', 'part-time', 'contract', 'internship'];
     const validExperience = ['entry', 'mid', 'senior', 'executive'];
-    if (!validJobTypes.includes(jobType) || !validExperience.includes(experienceLevel)) {
-      console.warn('⚠️ قيم غير صالحة في الحقول ذات القيم المحددة مسبقًا');
-      return res.status(400).render('submit_job', { error: 'قيمة غير صالحة لنوع العمل أو مستوى الخبرة', success: null, previousData: { title, company, location, jobType, experienceLevel, description, contactPhone } });
-    }
+    const jt = jobType && validJobTypes.includes(jobType) ? jobType : undefined;
+    const ex = experienceLevel && validExperience.includes(experienceLevel) ? experienceLevel : undefined;
 
-    const job = await Job.create({
+    const jobData = {
       title,
       company: company || null,
       location: location || null,
-      jobType,
-      experienceLevel,
+      jobType: jt,
+      experienceLevel: ex,
       description: description || null,
       contactPhone: contactPhone || null,
+      salary: salary ? parseInt(salary) : null,
+      openings: openings ? parseInt(openings) : 1,
       isActive: false // ينتظر الموافقة
-    });
+    };
+    if (req.file) {
+      jobData.imageUrl = `/uploads/${req.file.filename}`;
+    }
+    const job = await Job.create(jobData);
     console.log('✅ تم إنشاء وظيفة جديدة قيد المراجعة:', job.id);
     // تجنّب إعادة إرسال النموذج عبر التحديث
     return res.redirect('/submit-job?success=1');
@@ -341,6 +358,15 @@ app.post('/admin/jobs', ensureAdmin, upload.single('image'), async (req, res) =>
       data.imageUrl = `/uploads/${req.file.filename}`;
     }
     if (data.salary) data.salary = Number(data.salary);
+    if (typeof data.openings !== 'undefined') {
+      data.openings = parseInt(data.openings);
+      if (!Number.isFinite(data.openings) || data.openings < 0) data.openings = 0;
+      if (data.openings === 0) {
+        data.isActive = false;
+      } else {
+        data.isActive = true;
+      }
+    }
     await Job.create(data);
     res.redirect('/admin');
   } catch (e) {
@@ -371,6 +397,15 @@ app.put('/admin/jobs/:id', ensureAdmin, upload.single('image'), async (req, res)
     if (data.salary) data.salary = Number(data.salary);
     if (data.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contactEmail)) {
       throw new Error('بريد إلكتروني غير صالح');
+    }
+    if (typeof data.openings !== 'undefined') {
+      data.openings = parseInt(data.openings);
+      if (!Number.isFinite(data.openings) || data.openings < 0) data.openings = 0;
+      if (data.openings === 0) {
+        data.isActive = false;
+      } else {
+        data.isActive = true;
+      }
     }
     await job.update(data);
     res.redirect('/admin');

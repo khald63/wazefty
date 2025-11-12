@@ -46,12 +46,12 @@ router.post('/jobs/:id/apply', upload.single('resume'), async (req, res) => {
     const jobId = req.params.id;
     const job = await Job.findByPk(jobId);
     
-    if (!job || !job.isActive) {
-      console.log('❌ الوظيفة غير موجودة أو غير نشطة');
-      return res.status(404).render('404', { 
-        message: 'الوظيفة غير موجودة أو غير متاحة حالياً',
-        isAdmin: req.session.isAdmin 
-      });
+    if (!job || !job.isActive || (typeof job.openings !== 'undefined' && job.openings <= 0)) {
+      console.log('❌ الوظيفة غير موجودة أو غير نشطة أو اكتمل العدد');
+      if (req.session) {
+        req.session.flash = { errorMessage: 'اكتمل العدد المطلوب لهذه الوظيفة.' };
+      }
+      return res.redirect('/home');
     }
 
     const { name, phone, coverLetter } = req.body;

@@ -34,8 +34,19 @@ const Job = sequelize.define('Job', {
     }
   },
   salary: {
-    type: DataTypes.DECIMAL(10, 2),
-    allowNull: true
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    validate: {
+      min: 0
+    }
+  },
+  openings: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 1,
+    validate: {
+      min: 0
+    }
   },
   jobType: {
     type: DataTypes.ENUM('full-time', 'part-time', 'contract', 'internship'),
@@ -91,6 +102,7 @@ const Job = sequelize.define('Job', {
     {
       fields: ['isActive']
     }
+    // يمكن إضافة فهرس للحقل openings لاحقًا إذا لزم
   ]
 });
 
@@ -100,6 +112,12 @@ Job.associate = function(models) {
     foreignKey: 'jobId',
     as: 'Applicants'
   });
+  if (models.Hired) {
+    Job.hasMany(models.Hired, {
+      foreignKey: 'jobId',
+      as: 'Hired'
+    });
+  }
 };
 
 module.exports = Job;

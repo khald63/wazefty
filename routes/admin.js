@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Job = require('../models/Job');
 const Applicant = require('../models/Applicant');
+const Hired = require('../models/Hired');
 const { Op } = require('sequelize');
 
 // Middleware-like inline check for admin
@@ -10,6 +11,20 @@ function requireAdmin(req, res, next) {
   if (req.session && req.session.isAdmin) return next();
   return res.redirect('/admin/login');
 }
+
+// GET /hired - عرض المقبولين في وظائف
+router.get('/hired', requireAdmin, async (req, res) => {
+  try {
+    const hires = await Hired.findAll({
+      include: [{ model: Job, as: 'Job', attributes: ['id', 'title', 'company', 'location'] }],
+      order: [['hiredAt', 'DESC']]
+    });
+    res.render('admin/hired', { title: 'المقبولون', hires, isAdmin: true });
+  } catch (error) {
+    console.error('خطأ في جلب المقبولين:', error);
+    res.render('admin/hired', { title: 'المقبولون', hires: [], isAdmin: true, error: 'حدث خطأ أثناء تحميل المقبولين' });
+  }
+});
 
 // GET /applications - عرض جميع طلبات التوظيف
 router.get('/applications', requireAdmin, async (req, res) => {
@@ -151,11 +166,49 @@ router.post('/applications/:id/status', requireAdmin, async (req, res) => {
       });
     }
 
+    // عند قبول الطلب، قلّل عدد الأماكن المتاحة للوظيفة
+    if (status === 'accepted') {
+      const job = await Job.findByPk(application.jobId);
+      if (job) {
+        const newOpenings = Math.max(0, (job.openings || 1) - 1);
+        const updates = { openings: newOpenings };
+        if (newOpenings === 0) {
+          updates.isActive = false;
+        }
+        await job.update(updates);
+      }
+      // حفظ المقبول في جدول منفصل ثم حذف الطلب
+      await Hired.create({
+        jobId: application.jobId,
+        name: application.name,
+        phone: application.phone,
+        resume: application.resume || null,
+        hiredAt: new Date()
+      });
+      await application.destroy();
+      return res.redirect('/admin/hired?success=تم قبول المتقدم ونقله إلى قائمة المقبولين');
+    }
     await application.update({ status, updatedAt: new Date() });
     res.redirect(`/admin/applications/${applicationId}?success=تم تحديث حالة الطلب بنجاح`);
   } catch (error) {
     console.error('خطأ في تحديث حالة طلب التوظيف:', error);
     res.redirect(`/admin/applications/${req.params.id}?error=حدث خطأ في تحديث حالة الطلب`);
+  }
+});
+
+// POST /applications/:id/delete - حذف طلب التوظيف نهائياً
+router.post('/applications/:id/delete', requireAdmin, async (req, res) => {
+  console.log('🗑️ حذف طلب:', req.params.id);
+  try {
+    const application = await Applicant.findByPk(req.params.id);
+    if (!application) {
+      return res.status(404).render('404', { message: 'طلب التوظيف غير موجود', isAdmin: true });
+    }
+    await application.destroy();
+    res.redirect('/admin/applications?success=تم حذف الطلب بنجاح');
+  } catch (error) {
+    console.error('خطأ في حذف طلب التوظيف:', error);
+    res.redirect('/admin/applications?error=تعذر حذف الطلب');
   }
 });
 

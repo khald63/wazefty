@@ -14,6 +14,14 @@
       <input type="text" name="title" required value="<%= previousData && previousData.title ? previousData.title : '' %>" />
     </label>
     <label>
+      الراتب
+      <input type="number" step="1" name="salary" value="<%= previousData && previousData.salary ? previousData.salary : '' %>" />
+    </label>
+    <label>
+      عدد الأماكن المتاحة
+      <input type="number" min="1" name="openings" value="<%= previousData && previousData.openings ? previousData.openings : 1 %>" />
+    </label>
+    <label>
       الشركة
       <input type="text" name="company" value="<%= previousData && previousData.company ? previousData.company : '' %>" />
     </label>
@@ -22,8 +30,8 @@
       <input type="text" name="location" value="<%= previousData && previousData.location ? previousData.location : '' %>" />
     </label>
     <label>
-      نوع الوظيفة
-      <select name="jobType" required>
+      طبيعة العمل (اختياري)
+      <select name="jobType">
         <option value="" disabled <%= !previousData || !previousData.jobType ? 'selected' : '' %>>اختر نوع الوظيفة</option>
         <option value="full-time" <%= previousData && previousData.jobType === 'full-time' ? 'selected' : '' %>>دوام كامل</option>
         <option value="part-time" <%= previousData && previousData.jobType === 'part-time' ? 'selected' : '' %>>دوام جزئي</option>
@@ -32,8 +40,8 @@
       </select>
     </label>
     <label>
-      مستوى الخبرة
-      <select name="experienceLevel" required>
+      مستوى الخبرة (اختياري)
+      <select name="experienceLevel">
         <option value="" disabled <%= !previousData || !previousData.experienceLevel ? 'selected' : '' %>>اختر مستوى الخبرة</option>
         <option value="entry" <%= previousData && previousData.experienceLevel === 'entry' ? 'selected' : '' %>>مبتدئ</option>
         <option value="mid" <%= previousData && previousData.experienceLevel === 'mid' ? 'selected' : '' %>>متوسط</option>
@@ -48,6 +56,10 @@
     <label>
       هاتف للتواصل
       <input type="text" name="contactPhone" value="<%= previousData && previousData.contactPhone ? previousData.contactPhone : '' %>" />
+    </label>
+    <label>
+      صورة الوظيفة/الشركة (اختياري)
+      <input type="file" name="image" accept="image/*" />
     </label>
     <div class="form-actions">
       <button class="btn" type="submit">إرسال للمراجعة</button>

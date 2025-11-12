@@ -5,10 +5,8 @@
       <stop offset="100%" stop-color="#16a34a"/>
     </linearGradient>
   </defs>
-  <!-- Badge -->
-  <rect x="8" y="16" width="112" height="96" rx="20" fill="url(#g)"/>
-  <!-- Briefcase handle -->
-  <rect x="44" y="8" width="40" height="18" rx="6" fill="#1e293b" opacity="0.9"/>
+  <!-- Circular badge -->
+  <circle cx="64" cy="64" r="54" fill="url(#g)"/>
   <!-- Stylized W -->
-  <path d="M28 92 L42 38 L56 78 L70 38 L84 92" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 88 L44 40 L64 80 L84 40 L100 88" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -11,6 +11,8 @@ const Applicant = sequelize.define('Applicant', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
+      // Use the actual table name defined in models/Job.js
+      // On Linux/managed MySQL, table names are case-sensitive.
       model: 'jobs',
       key: 'id'
     }
@@ -39,7 +41,7 @@ const Applicant = sequelize.define('Applicant', {
     allowNull: true
   },
   status: {
-    type: DataTypes.ENUM('pending', 'reviewed', 'contacted', 'rejected'),
+    type: DataTypes.ENUM('pending', 'reviewed', 'contacted', 'rejected', 'accepted'),
     defaultValue: 'pending'
   },
   createdAt: {

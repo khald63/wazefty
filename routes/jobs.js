@@ -22,6 +22,8 @@ router.get('/', async (req, res) => {
     // Build where clause for filtering
     const whereClause = { isActive: true };
     
+    const openingsFilter = { [Op.gt]: 0 };
+    whereClause.openings = openingsFilter;
     if (search) {
       whereClause[Op.or] = [
         { title: { [Op.like]: `%${search}%` } },

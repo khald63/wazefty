@@ -5,9 +5,16 @@
   <p>منصة بسيطة وفعّالة لإدارة ونشر الوظائف.</p>
 </section>
 
+<% if (typeof successMessage !== 'undefined' && successMessage) { %>
+  <div class="alert alert-success"><%= successMessage %></div>
+<% } %>
+<% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+  <div class="alert alert-error"><%= errorMessage %></div>
+<% } %>
+
 <section class="search-box">
   <form method="GET" action="/home" class="grid">
-    <input type="text" name="search" placeholder="كلمة مفتاحية" value="<%= (query && query.search) || '' %>">
+    <input type="text" name="search" placeholder="البحث عن وظيفة" value="<%= (query && query.search) || '' %>">
     <input type="text" name="location" placeholder="الموقع" value="<%= (query && query.location) || '' %>">
     <select name="jobType">
       <option value="">نوع الوظيفة</option>
@@ -24,11 +31,14 @@
       <option value="executive" <%= query && query.experienceLevel==='executive' ? 'selected' : '' %>>إداري</option>
     </select>
     <input type="text" name="company" placeholder="الشركة" value="<%= (query && query.company) || '' %>">
-    <button class="btn" type="submit">بحث</button>
+    <button class="btn btn-search" type="submit">
+      <svg class="icon" viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a8 8 0 015.292 13.708l4 4-1.414 1.414-4-4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z" fill="currentColor"/></svg>
+      بحث
+    </button>
   </form>
 </section>
 
-<section class="cards">
+  <section class="cards">
   <a id="jobs"></a>
   <% if (jobs.length === 0) { %>
     <div class="empty">لا توجد وظائف مطابقة حالياً.</div>
@@ -38,13 +48,17 @@
       <img class="card-img" src="<%= job.imageUrl || '/images/job-placeholder.svg' %>" alt="صورة الوظيفة" />
       <div class="card-header">
         <h3 class="company-name"><strong><%= job.title %></strong></h3>
-        <span class="badge"><%= job.jobType %></span>
+        <% const jobTypeLabels = { 'full-time': 'دوام كامل', 'part-time': 'دوام جزئي', 'contract': 'عقد', 'internship': 'تدريب' }; %>
+        <span class="badge"><%= jobTypeLabels[job.jobType] || 'غير محدد' %></span>
+        <% if (typeof job.openings !== 'undefined') { %>
+          <span class="badge badge-openings">الأماكن المتاحة: <%= job.openings %></span>
+        <% } %>
       </div>
       <div class="card-body">
         <p class="job-title"><strong><%= job.company %></strong></p>
         <p class="location"><strong>الموقع:</strong> <%= job.location %></p>
         <% if (job.salary) { %>
-          <p class="salary"><strong>الراتب:</strong> <%= job.salary %></p>
+          <p class="salary"><strong>الراتب:</strong> ج.م <%= Number(job.salary).toLocaleString('ar-EG') %></p>
         <% } %>
         <p class="desc"><%= (job.description || '').slice(0, 80) %>...</p>
       </div>

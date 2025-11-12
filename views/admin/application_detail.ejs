@@ -29,6 +29,7 @@
             <% if (application.status === 'reviewed') { %>تمت المراجعة<% } %>
             <% if (application.status === 'contacted') { %>تم التواصل<% } %>
             <% if (application.status === 'rejected') { %>مرفوض<% } %>
+            <% if (application.status === 'accepted') { %>مقبول<% } %>
           </span>
         </div>
       </div>
@@ -84,6 +85,7 @@
             <option value="reviewed" <%= application.status === 'reviewed' ? 'selected' : '' %>>تمت المراجعة</option>
             <option value="contacted" <%= application.status === 'contacted' ? 'selected' : '' %>>تم التواصل</option>
             <option value="rejected" <%= application.status === 'rejected' ? 'selected' : '' %>>مرفوض</option>
+            <option value="accepted" <%= application.status === 'accepted' ? 'selected' : '' %>>مقبول</option>
           </select>
         </div>
         <div class="form-group">
@@ -91,6 +93,9 @@
           <textarea id="notes" name="notes" rows="3" placeholder="أضف ملاحظات حول هذا الطلب..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary">تحديث الحالة</button>
+      </form>
+      <form action="/admin/applications/<%= application.id %>/delete" method="POST" style="margin-top: 1rem;">
+        <button type="submit" class="btn btn-outline" onclick="return confirm('تأكيد حذف الطلب؟')">حذف الطلب</button>
       </form>
     </div>
   </div>
@@ -174,6 +179,10 @@
 .status-rejected {
   background: #fee2e2;
   color: #991b1b;
+}
+.status-accepted {
+  background: #e0f2fe;
+  color: #0c4a6e;
 }
 
 .cover-letter-content {

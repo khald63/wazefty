@@ -3,13 +3,15 @@
 <article class="job-detail">
   <header>
     <h1><%= job.company %></h1>
-    <span class="badge"><%= job.jobType %></span>
+    <% const jobTypeLabels = { 'full-time': 'دوام كامل', 'part-time': 'دوام جزئي', 'contract': 'عقد', 'internship': 'تدريب' }; %>
+    <span class="badge"><%= jobTypeLabels[job.jobType] || 'غير محدد' %></span>
   </header>
   <img class="job-hero-img" src="<%= job.imageUrl || '/images/job-placeholder.svg' %>" alt="صورة الوظيفة" />
   <ul class="meta">
     <li>المسمى الوظيفي: <strong><%= job.title %></strong></li>
     <li><strong>الموقع:</strong> <%= job.location %></li>
-    <% if (job.salary) { %><li><strong>الراتب:</strong> <%= job.salary %></li><% } %>
+    <% if (job.salary) { %><li><strong>الراتب:</strong> ج.م <%= Number(job.salary).toLocaleString('ar-EG') %></li><% } %>
+    <% if (typeof job.openings !== 'undefined') { %><li><strong>الأماكن المتاحة:</strong> <%= job.openings %></li><% } %>
     <li>المستوى: <strong><%= job.experienceLevel %></strong></li>
   </ul>
   <% if (job.contactPhone) { %>

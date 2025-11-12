@@ -1,0 +1,51 @@
+<%- include('../partials/header', { title: 'المقبولون', isAdmin: true }) %>
+
+<section class="admin-actions">
+  <a class="btn" href="/admin">لوحة التحكم</a>
+  <a class="btn btn-outline" href="/admin/applications">إدارة الطلبات</a>
+</section>
+
+<section class="cards">
+  <% if (!hires || hires.length === 0) { %>
+    <div class="empty">لا توجد سجلات مقبولين حالياً.</div>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>الهاتف</th>
+          <th>الوظيفة</th>
+          <th>الشركة</th>
+          <th>التاريخ</th>
+          <th>السيرة الذاتية</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% hires.forEach(h => { %>
+          <tr>
+            <td><%= h.name %></td>
+            <td><%= h.phone || '-' %></td>
+            <td><%= h.Job ? h.Job.title : '-' %></td>
+            <td><%= h.Job ? h.Job.company : '-' %></td>
+            <td><%= new Date(h.hiredAt).toLocaleDateString('ar-EG') %></td>
+            <td>
+              <% if (h.resume) { %>
+                <a href="<%= h.resume %>" target="_blank" class="btn btn-sm btn-outline">ملف</a>
+              <% } else { %>
+                -
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<style>
+.table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.table th, .table td { padding: 1rem; border-bottom: 1px solid #e5e7eb; text-align: right; }
+.table th { background: #f9fafb; font-weight: 600; color: #374151; }
+</style>
+
+<%- include('../partials/footer') %>

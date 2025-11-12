@@ -9,19 +9,20 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/home" class="logo">
+      <a href="/" class="logo">
         <img src="/images/wazefty-logo.svg" alt="WAZEFTY" class="logo-icon" />
         <span class="logo-text">WAZEFTY</span>
       </a>
       <nav>
-        <a href="/home">الرئيسية</a>
+        <a href="/">الرئيسية</a>
         <% if (isAdmin) { %>
           <a href="/admin">لوحة التحكم</a>
+          <a href="/admin/hired">المقبولون</a>
           <a href="/admin/logout" class="btn btn-outline">تسجيل الخروج</a>
         <% } else { %>
           <a href="/admin/login" class="btn">تسجيل الدخول للإدمن</a>
         <% } %>
-        <button id="themeToggle" class="btn btn-outline" type="button">الوضع الداكن</button>
+        
       </nav>
     </div>
   </header>
